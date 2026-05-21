@@ -128,7 +128,13 @@ The compiled PDF is generated locally and is not required for reproducing the em
 
 ## Citation and DOI
 
-No repository DOI is included in this package yet. After uploading to GitHub and archiving a release on Zenodo, update the manuscript data-availability statement with the Zenodo DOI.
+The public GitHub repository is:
+
+`https://github.com/we72028-jpg/rcse-residual-spectral-entropy-replication`
+
+The archived Zenodo record is:
+
+`https://doi.org/10.5281/zenodo.20319671`
 
 ## License
 
