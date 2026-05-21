@@ -1,0 +1,4 @@
+path_type,imported_gini,imported_top5_share,imported_effective_n,exported_gini,indirect_path_share,top5_receivers,top5_sources
+abs,0.6210106479651089,0.41024434909003876,23.090075072066476,0.830213781505829,0.4208411799528974,Coal;Gold;Mines;Steel;Smoke,Gold;Beer;Coal;Smoke;Soda
+negative,0.6222156216575708,0.41008106042535764,22.941220661904634,0.8184270428190816,0.4085356191803326,Coal;Gold;Mines;Steel;Chips,Gold;Beer;Smoke;Coal;Soda
+positive,0.6659768920618182,0.5124075340257185,9.695639211332146,0.7024579522947388,0.5060719183227402,Coal;Gold;Smoke;Beer;Soda,Gold;Coal;Beer;Smoke;Soda

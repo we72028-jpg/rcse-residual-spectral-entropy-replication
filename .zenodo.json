@@ -1,0 +1,21 @@
+{
+  "title": "Replication package for residual spectral entropy and market-mode-removed co-movement maps",
+  "upload_type": "software",
+  "description": "Replication package for the manuscript Residual Spectral Entropy and Market-Mode-Removed Co-Movement Maps in Financial Correlation Networks. The package includes LaTeX source, Python scripts, generated tables, generated figures, run metadata, and cached public raw data used to audit the reported results.",
+  "creators": [
+    {
+      "name": "Qiu, Yuqi"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "econophysics",
+    "random matrix theory",
+    "spectral entropy",
+    "financial networks",
+    "market mode",
+    "systemic stress",
+    "reproducibility"
+  ],
+  "version": "1.0.0"
+}

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this replication package, please cite the archived release and the associated manuscript."
+title: "Replication package for residual spectral entropy and market-mode-removed co-movement maps"
+version: "1.0.0"
+date-released: "2026-05-21"
+authors:
+  - family-names: "Qiu"
+    given-names: "Yuqi"
+license: "MIT"
+preferred-citation:
+  type: article
+  title: "Residual Spectral Entropy and Market-Mode-Removed Co-Movement Maps in Financial Correlation Networks"
+  authors:
+    - family-names: "Qiu"
+      given-names: "Yuqi"
+  year: 2026

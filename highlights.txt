@@ -1,0 +1,5 @@
+Separates market-mode and residual spectral concentration.
+Uses RSEC as residual eigenvalue KL divergence.
+Audits redundancy against residual concentration proxies.
+Maps market-mode-removed residual co-movement paths.
+Finds diagnostic value, not standalone early-warning gain.

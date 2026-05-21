@@ -1,0 +1,873 @@
+%  LaTeX support: latex@mdpi.com
+%  Formatted from the project manuscript using the official MDPI template.
+
+%=================================================================
+\documentclass[entropy,article,submit,oneauthor]{Definitions/mdpi}
+
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{ }
+\daterevised{ }
+\dateaccepted{ }
+\datepublished{ }
+
+%=================================================================
+% Additional packages and commands
+\usepackage{longtable}
+\usepackage{xurl}
+
+\graphicspath{{results_final/}}
+\setlength{\headheight}{20pt}
+\hbadness=10000
+\newcolumntype{Y}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\RCSE}{\mathrm{RCSE}}
+\newcommand{\RSEC}{\mathrm{RSEC}}
+\newcommand{\MMC}{\mathrm{MMC}}
+\newcommand{\EGAP}{\mathrm{EGAP}}
+\newcommand{\SLE}{\mathrm{SLE}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+
+%=================================================================
+% Full title of the paper
+\Title{Residual Spectral Entropy and Market-Mode-Removed Co-Movement Maps in Financial Correlation Networks}
+
+% Authors
+\Author{Yuqi Qiu $^{1,*}$}
+\AuthorNames{Yuqi Qiu}
+
+% Affiliations / Addresses
+\address{%
+$^{1}$ \quad School of Economics and Trade Management, Yancheng Polytechnic College, No. 285, South Jiefang Road, Yancheng 224005, Jiangsu, China}
+
+% Contact information of the corresponding author
+\corres{Correspondence: qyq2022@hotmail.com}
+
+% Abstract
+\abstract{Spectral entropy of financial correlation matrices often tracks the first eigenvalue, so it may merely re-label market-mode concentration. We use a market-mode-conditioned residual spectral entropy concentration, RSEC, for RMT-cleaned correlation matrices to study residual industry co-movement after the dominant market mode has been conditioned out. After fixing the leading eigenvalue share p1, residual eigenvalue probabilities qk = pk/(1-p1) are compared with a flat residual-bulk benchmark by normalized KL divergence, RSEC = DKL(q || u)/log(N-1), equivalently a monotone normalization of residual effective rank. The same framework constructs market-mode-removed path-weighted co-movement maps using residual eigenmode source weights and residual correlation paths. Using daily U.S. Fama-French 49 industry portfolios and OFR Financial Stress Index data from 2000--2026, the full-spectrum concentration benchmark is nearly collinear with market-mode share and average correlation. RSEC has much lower association with first-mode variables but is strongly related to residual concentration proxies. Same-market-mode and same-largest-residual-share matching shows that high-RSEC states are associated with higher OFR FSI, VIX, realized volatility, and indirect residual-path share, whereas residual imported-allocation concentration is weak after this stricter conditioning. Expanding-window regressions and stress-event classifiers do not support a standalone early-warning rule. The contribution is an audit-ready diagnostic decomposition of residual co-movement structure rather than a new entropy formula or validated forecasting indicator.}
+
+% Keywords
+\keyword{random matrix theory; spectral entropy; residual effective rank; correlation networks; econophysics; financial stress; co-movement diagnostics}
+
+% JEL classification
+\JEL{C53; C58; G01; G17; G32}
+
+\addhighlights{yes}
+\renewcommand{\addhighlights}{%
+\begin{itemize}[labelsep=2.5mm,topsep=-3pt]
+\item Separates market-mode and residual spectral concentration.
+\item Uses RSEC as residual eigenvalue KL divergence.
+\item Audits redundancy against residual concentration proxies.
+\item Maps market-mode-removed residual co-movement paths.
+\item Finds diagnostic value, not standalone early-warning gain.
+\end{itemize}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\section{Introduction}
+Financial correlation matrices are high-dimensional, noisy, and strongly state-dependent. In econophysics, random matrix theory (RMT) provides a transparent way to regularize such matrices and to separate a dominant collective mode from the empirical bulk \cite{laloux1999noise,plerou1999universal,plerou2002random,bun2017cleaning}. Once a cleaned correlation matrix is trace-normalized, it can be read as a density matrix, so spectral entropy gives a compact statistical-physics summary of eigenvalue concentration \cite{braunstein2006laplacian,anand2009entropy}. During stress episodes, financial markets often become more collective: a small number of common modes, frequently dominated by the first eigenvalue, absorb a large fraction of total variance \cite{mantegna2000econophysics,sandoval2012correlation}.
+
+A full-spectrum entropy index of a cleaned correlation matrix is attractive because it is bounded, mathematically transparent, and interpretable as a density-matrix entropy. However, it has a serious empirical weakness. In equity-market data, the entropy of the full cleaned spectrum often moves almost one-for-one with the leading eigenvalue and with average correlation. If the full-spectrum index is highly correlated with these simpler state variables, it is difficult to separate a genuine residual-structure statement from a re-naming of the market mode. This study addresses that concern by changing the object of inference. It treats total spectral entropy as a benchmark and explicitly separates the market-mode effect from residual spectral structure.
+
+The framework has three layers. First, the cleaned spectrum is decomposed into a leading market-mode concentration component, denoted \(\MMC_t\), and a residual eigenvalue distribution over the remaining \(N-1\) modes. Second, the residual distribution is summarized by residual spectral entropy concentration, denoted \(\RSEC_t\). This measure asks whether the non-leading eigenmodes are close to a flat residual bulk or whether residual spectral mass is concentrated in sectoral or intermediate modes. Third, residual eigenmode weights are combined with a market-mode-removed correlation network to construct a path-weighted residual co-movement allocation matrix. This matrix maps how non-market co-movement structure is distributed across direct and indirect industry paths.
+
+The key technical point is that \(\RSEC_t\) is conditioned on the largest eigenvalue. Let \(p_{1,t}\) be the largest eigenvalue share of the cleaned correlation density matrix and let \(q_{k,t}=p_{k,t}/(1-p_{1,t})\) for \(k\geq2\). The residual concentration index is
+\[
+\RSEC_t=1-\frac{-\sum_{k=2}^N q_{k,t}\log q_{k,t}}{\log(N-1)}.
+\]
+Equivalently, \(\RSEC_t=\KL(q_t\|u)/\log(N-1)\), where \(u\) is the uniform distribution over the \(N-1\) residual modes.
+If the leading eigenvalue changes but the relative shape of the residual spectrum \((q_{2,t},\ldots,q_{N,t})\) is unchanged, \(\RSEC_t\) is unchanged. Conversely, two matrices with the same largest eigenvalue can have different \(\RSEC_t\) values if their non-leading spectra differ. The measure therefore targets a distinct empirical question: not simply ``how large is the market mode?'', but ``how concentrated is the structured residual co-movement after the market mode is removed?''
+
+The intended contribution is fourfold. First, the paper audits full-spectrum entropy and shows that, in this application, it largely re-labels market-mode concentration and average correlation. Second, it conditions on the leading eigenvalue and studies the residual eigenvalue distribution through normalized KL divergence, equivalently a monotone normalization of residual effective rank. Third, it makes residual industry co-movement after market-wide correlation removal the research object by combining residual spectral concentration with market-mode-removed path-weighted co-movement maps. Fourth, it evaluates the diagnostic and predictive limits of these residual measures using redundancy audits, same-\(\MMC_t\) and same-\(q_{2,t}\) matching, leakage-safe residualization, and proper out-of-sample scoring rules. The paper claims diagnostic structure and residual co-movement decomposition, not validated standalone early-warning performance.
+
+The novelty is therefore object-level and empirical rather than formula-level. The manuscript does not claim to invent a mathematically new entropy functional. It applies established econophysics tools---random-matrix filtering, density-matrix spectral entropy, KL divergence, effective rank, and residual network path analysis---to the specific object of market-mode-removed residual industry co-movement. The contribution is the conditioning design, redundancy audit, and empirical decomposition of residual co-movement after the dominant market mode has been separated out.
+
+The full-spectrum index \(\RCSE_t\) remains useful as a total spectral concentration benchmark and a diagnostic baseline. The OFR Financial Stress Index run shows that \(\RCSE_t\) is strongly correlated with average correlation and the leading eigenvalue share, has positive but statistically insignificant HAC predictive coefficients, and does not improve out-of-sample probabilistic loss. Those facts motivate the residual formulation. The paper's empirical novelty rests on the residual spectral-shape audit and the residual path-weighted co-movement object introduced below.
+
+\paragraph{Scope of claims.}
+The contribution is diagnostic and decompositional. These maps are diagnostic co-movement allocations, not causal contagion estimates. The predictive tests are included as an audit against over-interpretation; the manuscript does not claim a validated standalone early-warning indicator.
+
+\section{Background and positioning}
+This paper is positioned mainly in econophysics work on cleaned correlation matrices, spectral concentration, and correlation-based financial networks. RMT studies show that empirical return-correlation matrices contain a large noise component and that cleaned spectra can reveal collective market structure \cite{laloux1999noise,plerou1999universal,plerou2002random,bun2017cleaning}. Correlation-network methods, including hierarchical trees, filtered graphs, and partial-correlation networks, provide complementary ways to study market taxonomy and crisis-state changes \cite{mantegna1999hierarchical,onnela2003dynamics,tumminello2005tool,kenett2010dominating,peron2012structure,kukreti2020perspective}. Graph entropy and density-matrix entropy supply information-theoretic summaries of network and spectral concentration \cite{braunstein2006laplacian,anand2009entropy,dehmer2011history,omar2020survey,almog2019structural}.
+
+The financial-systemic-risk literature is used only to motivate interpretation boundaries. Balance-sheet contagion and clearing models describe causal distress propagation through contractual exposures \cite{eisenberg2001systemic,elliott2014financial,acemoglu2015systemic,battiston2016price,bardoscia2017pathways}. Market-based risk measures such as CoVaR, expected shortfall contributions, PCA connectedness, and Granger-network measures address different empirical objects \cite{adrian2016covar,acharya2017measuring,brownlees2017srisk,billio2012econometric,diebold2012better,diebold2014network}. The present paper instead studies statistical dependence networks, so its path maps are co-movement diagnostics rather than exposure-network contagion estimates \cite{bisias2012survey,caccioli2018network,bardoscia2021physics}.
+
+\subsection{Why total entropy is not enough}
+For a cleaned correlation density matrix \(\rho_t^C\) with eigenvalue probabilities \(p_{1,t}\geq\cdots\geq p_{N,t}\), the full entropy
+\[
+H_t^C=-\sum_{k=1}^N p_{k,t}\log p_{k,t}
+\]
+falls when spectral mass concentrates. The associated concentration measure \(1-H_t^C/\log N\) is a valid summary of total spectral concentration. But in a market where the first eigenvalue is the dominant crisis channel, this scalar may mostly measure \(p_{1,t}\). This is not a mathematical error; it is a limitation of the research question. A full-spectrum entropy index answers a total concentration question, while this paper asks a residual-structure question.
+
+This paper therefore uses total entropy only as a baseline and constructs a conditional entropy object. The benchmark is a rank-one-plus-flat spectrum: for the same leading mass \(p_{1,t}\), all residual mass \(1-p_{1,t}\) is spread uniformly over \(N-1\) modes. Any additional entropy reduction beyond that benchmark is caused by residual spectral structure, not by the size of the leading eigenvalue.
+
+\subsection{Methodological transfer and distinction}
+Recent complex-network work emphasizes that aggregate systemic-risk diagnostics gain interpretability when they are decomposed into node- or group-level objects, including instability pathways and source-receiver exposure matrices in financial or production networks \cite{spelta2020behavioral,chakraborty2024inequality}. The present paper adopts this interpretability principle but not a causal shock-propagation model. A return-correlation network does not directly encode contractual obligations, supply-chain links, or balance-sheet exposures. The matrices below are therefore path-weighted co-movement maps, not causal contagion estimates.
+
+Instead of assigning the leading market eigenmode to industries, which often produces near-uniform weights, the decomposition uses residual eigenmodes and market-mode-removed paths. This is the main device that prevents the empirical contribution from collapsing into the largest eigenvalue.
+
+\section{Data}
+\subsection{Primary data}
+The main return data are the daily returns of the 49 Fama-French industry portfolios. This choice avoids survivorship-bias problems associated with changing individual-stock constituents and gives a stable cross-section suitable for rolling spectral estimation. The use of industry portfolios is consistent with the Fama-French empirical asset-pricing tradition and with industry-level analysis of equity costs \cite{fama1993common,fama1997industry}. The direct downloadable file used in the code is the zipped CSV for 49 industry daily returns.
+
+The main stress variable is the OFR Financial Stress Index. The OFR describes the index as a daily market-based snapshot of stress in global financial markets, constructed from 33 financial-market variables. This use of market-based stress indicators follows the broader financial-stress-index literature \cite{hakkio2009financial,monin2019ofr}. VIX is used as a daily volatility-control variable and same-day stress proxy \cite{whaley2000investor}. The replication cache also contains NFCI, ANFCI, and STLFSI4 downloads from FRED, but the residual results reported here do not claim alternative-target robustness for those weekly series.
+
+\subsection{Sample definition}
+Let \(\mathcal{T}_R\) denote the set of return dates and \(\mathcal{T}_Y\) the set of stress-index dates. The main sample is
+\[
+\mathcal{T}=\mathcal{T}_R\cap \mathcal{T}_Y,
+\]
+with the additional restriction that all rolling-window features at date \(t\) use only returns observed at dates \(s\leq t\). The default empirical window is the intersection of Fama-French industry returns and OFR FSI beginning in January 2000. The rolling window length is \(W=252\) trading days, with \(W\in\{126,504\}\) used for robustness.
+Returns before January 2000 are used only as lagged pre-sample history for the first 252-day rolling windows; the reported aligned feature-stress sample begins on January 3, 2000 and contains no look-ahead observations.
+
+\section{Methods: market-mode-conditioned spectral diagnostics}
+\subsection{Rolling correlation matrices}
+Let \(r_{i,t}\) be the daily return of industry \(i\in\{1,\ldots,N\}\) at date \(t\), with \(N=49\). For a rolling window of length \(W\), define standardized returns
+\[
+z_{i,s}=\frac{r_{i,s}-\bar r_{i,t}}{\hat\sigma_{i,t}},\qquad s=t-W+1,\ldots,t,
+\]
+where \(\bar r_{i,t}\) and \(\hat\sigma_{i,t}\) are computed only within the window ending at \(t\). Let \(Z_t\in\R^{N\times W}\) collect these standardized returns. The sample correlation matrix is
+\[
+C_t=\frac{1}{W-1}Z_tZ_t^\top.
+\]
+
+\subsection{RMT clipping as spectral regularization}
+Let
+\[
+q=\frac{N}{W}<1.
+\]
+Under the idealized null of mutually independent standardized returns, the Marchenko-Pastur support for eigenvalues of a sample correlation matrix is
+\[
+\lambda_{\pm}=(1\pm\sqrt q)^2.
+\]
+With \(N=49\) and \(W=252\), \(q\approx0.194\) and \(\lambda_+\approx2.08\). Eigenvalues above \(\lambda_+\) are retained as RMT-retained modes.
+
+Let
+\[
+C_t=V_t\Lambda_tV_t^\top,
+\qquad
+\Lambda_t=\diag(\lambda_{1,t},\ldots,\lambda_{N,t}),
+\]
+with \(\lambda_{1,t}\geq\cdots\geq\lambda_{N,t}\geq0\). Define
+\[
+\mathcal{S}_t=\{k:\lambda_{k,t}>\lambda_+\}.
+\]
+The bulk mean is
+\[
+\bar\lambda_{\mathrm{bulk},t}
+=
+\frac{N-\sum_{k\in\mathcal{S}_t}\lambda_{k,t}}{N-|\mathcal{S}_t|}.
+\]
+The clipped eigenvalues are
+\[
+\lambda^{\mathrm{RMT}}_{k,t}=
+\begin{cases}
+\lambda_{k,t}, & k\in\mathcal{S}_t,\\
+\bar\lambda_{\mathrm{bulk},t}, & k\notin\mathcal{S}_t.
+\end{cases}
+\]
+Then
+\[
+C^{(0)}_t=V_t\diag(\lambda^{\mathrm{RMT}}_{1,t},\ldots,\lambda^{\mathrm{RMT}}_{N,t})V_t^\top.
+\]
+To restore unit diagonal, set
+\[
+D_t=\diag(C^{(0)}_t),
+\qquad
+\widetilde C_t=D_t^{-1/2}C^{(0)}_tD_t^{-1/2}.
+\]
+
+The Marchenko-Pastur threshold is used as an econophysics cleaning device, not as an exact finite-sample hypothesis test. The null assumes independent standardized returns with no volatility clustering, while daily financial returns are heavy-tailed, heteroskedastic, and state-dependent. The diagonal rescaling step also means that the final eigenvalues of \(\widetilde C_t\) are not identical to the pre-rescaling clipped eigenvalues. Accordingly, non-leading MP outlier counts are reported as diagnostic descriptors of the pre-rescaling spectrum, whereas \(\RCSE_t\), \(\MMC_t\), \(\RSEC_t\), and \(\EGAP_t\) are computed from the spectrum of the final cleaned correlation matrix \(\widetilde C_t\). The empirical claims below rely on redundancy audits, sign robustness, and parameter sensitivity, not on treating \(\lambda_+\) as a formal p-value threshold.
+
+\subsection{Total spectral concentration benchmark}
+Because \(\widetilde C_t\succeq0\) and \(\tr(\widetilde C_t)=N\), define a density matrix
+\begin{equation}
+\rho^C_t=\frac{\widetilde C_t}{N}.
+\label{eq:density-matrix}
+\end{equation}
+Let \(p_{k,t}\) be the eigenvalues of \(\rho^C_t\). Then \(p_{k,t}\geq0\) and \(\sum_kp_{k,t}=1\). The cleaned correlation spectral entropy is
+\[
+H^C_t=-\tr(\rho^C_t\log\rho^C_t)
+=-\sum_{k=1}^Np_{k,t}\log p_{k,t},
+\]
+with \(0\log0:=0\). The total concentration benchmark is
+\begin{equation}
+\RCSE_t=1-\frac{H^C_t}{\log N}.
+\label{eq:rcse}
+\end{equation}
+In this paper, \(\RCSE_t\) is not the central research object. It is the total spectral concentration baseline against which residual measures are compared.
+
+\subsection{Market-mode concentration and residual spectral entropy}
+Define the market-mode concentration as the leading eigenvalue share
+\[
+\MMC_t=p_{1,t}.
+\]
+The residual eigenvalue distribution is
+\[
+q_{k,t}=\frac{p_{k,t}}{1-p_{1,t}},\qquad k=2,\ldots,N,
+\]
+whenever \(p_{1,t}<1\). The residual entropy is
+\[
+H^{\perp}_t=-\sum_{k=2}^Nq_{k,t}\log q_{k,t}.
+\]
+The residual spectral entropy concentration index is
+\begin{equation}
+\RSEC_t=1-\frac{H^{\perp}_t}{\log(N-1)}.
+\label{eq:rsec}
+\end{equation}
+Equivalently, if \(u_k=1/(N-1)\) for \(k=2,\ldots,N\), then
+\begin{equation}
+\RSEC_t
+=
+\frac{\KL(q_t\|u)}{\log(N-1)}
+=
+\frac{\sum_{k=2}^N q_{k,t}\log(q_{k,t}/u_k)}{\log(N-1)}.
+\label{eq:rsec-kl}
+\end{equation}
+The flat residual-bulk null here is a reference distribution on the residual eigenvalues of the final cleaned matrix \(\widetilde C_t\): after the observed market-mode share has been fixed, the remaining spectral mass is spread uniformly across the \(N-1\) non-leading modes. It is not a claim that the post-rescaling spectrum literally follows the Marchenko-Pastur bulk. High \(\RSEC_t\) means that the non-leading spectrum is concentrated in a small number of residual modes. Low \(\RSEC_t\) means that, conditional on the market mode, the residual spectrum is close to this flat residual benchmark.
+
+This conditioning is the main design choice. A change in \(p_{1,t}\) alone does not change \(\RSEC_t\) if the residual shape \((q_{2,t},\ldots,q_{N,t})\) is unchanged. Thus the residual object is structurally different from \(\MMC_t\), largest-eigenvalue share, and average correlation, even though \(\RSEC_t\) itself is an established entropy/effective-rank transformation applied to that object.
+
+The notation also makes clear what \(\RSEC_t\) is not. Let the residual effective rank be
+\[
+ER_t^\perp=\exp(H_t^\perp).
+\]
+Then
+\[
+\RSEC_t=1-\frac{\log ER_t^\perp}{\log(N-1)}.
+\]
+Thus \(\RSEC_t\) and \(ER_t^\perp\) are exact monotone transformations of the same residual entropy. The reason to use \(\RSEC_t\) is not empirical independence from effective rank; it is the bounded KL-divergence normalization that places residual spectral concentration on a unit interval and connects it directly to the flat residual-bulk benchmark. Empirical redundancy with simpler residual proxies remains an object to audit rather than an assumption to deny.
+
+\subsection{Entropy gap relative to a rank-one-plus-flat benchmark}
+For the same market-mode mass \(p_{1,t}\), define the maximum-entropy spectrum in which all residual mass is uniform:
+\[
+p^{\mathrm{1F}}_{1,t}=p_{1,t},
+\qquad
+p^{\mathrm{1F}}_{k,t}=\frac{1-p_{1,t}}{N-1},\quad k=2,\ldots,N.
+\]
+Its entropy is
+\[
+H^{\mathrm{1F}}_t
+=
+-p_{1,t}\log p_{1,t}
+-(1-p_{1,t})\log\left(\frac{1-p_{1,t}}{N-1}\right).
+\]
+The entropy gap beyond the market mode is
+\begin{equation}
+\EGAP_t=H^{\mathrm{1F}}_t-H^C_t.
+\label{eq:egap-def}
+\end{equation}
+Equivalently,
+\begin{equation}
+\EGAP_t=(1-p_{1,t})\log(N-1)\RSEC_t=(1-p_{1,t})\KL(q_t\|u).
+\label{eq:egap-rsec}
+\end{equation}
+The gap is zero when the residual spectrum is flat, even if the market mode is very large. It is positive when residual spectral mass is itself concentrated. \(\EGAP_t\) is therefore a residual-mass-weighted representation of the same residual information divergence as \(\RSEC_t\), not an additional independent entropy concept. The two variables are reported in separate predictive models.
+
+\subsection{Residual structured-mode source weights}
+The scalar \(\RSEC_t\) measures residual spectral concentration but does not identify which industries load on the residual modes. Let
+\[
+\widetilde C_t=U_t\widetilde\Lambda_tU_t^\top
+\]
+be the eigendecomposition of the RMT-cleaned correlation matrix, with eigenvalues sorted in decreasing order. Define the positive residual excess weights
+\[
+\tau_{k,t}=\left[q_{k,t}-\frac{1}{N-1}\right]_+,
+\qquad k=2,\ldots,N,
+\]
+where \([x]_+=\max\{x,0\}\). If \(\sum_{k=2}^N\tau_{k,t}>0\), define the residual source weight of industry \(i\) as
+\begin{equation}
+a^{\perp}_{i,t}
+=
+\frac{\sum_{k=2}^N\tau_{k,t}u_{ik,t}^2}{\sum_{\ell=2}^N\tau_{\ell,t}}.
+\label{eq:source-weights}
+\end{equation}
+If \(\sum_{k=2}^N\tau_{k,t}=0\), set \(a^{\perp}_{i,t}=1/N\) and flag the window as having no residual spectral concentration. The vector \(a^{\perp}_t\) allocates non-market spectral structure across industries. It is not a causal contagion measure and should not be read as an origin-of-shock estimate.
+This construction is an eigenvector-participation diagnostic: squared residual eigenvector loadings \(u_{ik,t}^2\) are weighted by the amount of residual spectral mass above the flat benchmark. It therefore connects \(\RSEC_t\)'s scalar residual concentration to the mesoscopic industry composition of non-leading modes, rather than leaving the entropy statistic as an uninterpreted scalar.
+
+To summarize the concentration of \(a^{\perp}_t\), we report the Gini coefficient, the top-five industry share, and the effective number of residual exposed industries,
+\[
+N^{\mathrm{eff},\perp}_t=\exp\left(-\sum_{i=1}^Na^{\perp}_{i,t}\log a^{\perp}_{i,t}\right).
+\]
+
+\subsection{Market-mode-removed path-weighted co-movement maps}
+The residual correlation matrix is obtained by subtracting the leading spectral component:
+\[
+C^{\perp}_t=\widetilde C_t-\widetilde\lambda_{1,t}u_{1,t}u_{1,t}^\top.
+\]
+The diagonal is set to zero before network construction. The baseline adjacency \(A^{\perp}_t\) is formed from the top \(\delta\) fraction of off-diagonal entries of \(|C^{\perp}_t|\), with zeros on the diagonal. This absolute-value map is a diagnostic co-movement graph. A positive-only robustness uses \(\max(C^{\perp}_{ij,t},0)\), and a negative-only magnitude robustness uses \(\max(-C^{\perp}_{ij,t},0)\). The positive-only graph is closer to an exposure interpretation; the negative-only graph is interpreted as hedging or diversification-related residual structure. Let
+\[
+\widehat A^{\perp}_t=\frac{A^{\perp}_t}{\rho(A^{\perp}_t)},
+\]
+where \(\rho(A^{\perp}_t)\) is the spectral radius of \(A^{\perp}_t\). For attenuation parameter \(\alpha\in(0,1)\) and path length \(L\), define the residual path kernel
+\begin{equation}
+K^{\perp}_t(\alpha,L)=\sum_{\ell=1}^{L}\alpha^\ell(\widehat A^{\perp}_t)^\ell.
+\label{eq:path-kernel}
+\end{equation}
+The first term captures direct residual links and the higher-order terms capture indirect residual paths.
+
+Let \(\omega^{\perp}_{i,t}=a^{\perp}_{i,t}\), and let \(\nu_{j,t}\) be the rolling annualized volatility of industry \(j\) divided by the cross-industry mean volatility in the same window. The residual path-weighted co-movement allocation from source-weighted industry \(i\) to receiver-weighted industry \(j\) is
+\begin{equation}
+F^{\perp}_{ij,t}
+=
+\frac{\omega^{\perp}_{i,t}K^{\perp}_{ij,t}\nu_{j,t}}
+{\sum_{r=1}^N\sum_{s=1}^N\omega^{\perp}_{r,t}K^{\perp}_{rs,t}\nu_{s,t}}.
+\label{eq:flow-allocation}
+\end{equation}
+The exported residual allocation of industry \(i\) is \(X^{\perp}_{i,t}=\sum_jF^{\perp}_{ij,t}\), and the imported residual allocation of industry \(j\) is \(M^{\perp}_{j,t}=\sum_iF^{\perp}_{ij,t}\). The matrix satisfies \(\sum_{i,j}F^{\perp}_{ij,t}=1\), but it remains a diagnostic map of residual co-movement paths rather than a causal shock-propagation matrix. Because the baseline adjacency is symmetric, directionality in these margins comes from the residual source weights \(\omega_i^\perp\) and receiver volatility weights \(\nu_j\), not from a directed network law.
+
+\subsection{Auxiliary signed financial correlation networks}
+Auxiliary signed Laplacian measures are retained as secondary diagnostics rather than as a main contribution. Using the cleaned matrix \(\widetilde C_t\), retain the top \(\delta\) fraction of off-diagonal entries ranked by \(|\widetilde C_{ij,t}|\), with \(\delta=0.10\) by default. Define
+\[
+S_{ij,t}=\begin{cases}
+\widetilde C_{ij,t}, & |\widetilde C_{ij,t}|\text{ is selected and } i\neq j,\\
+0, & \text{otherwise},
+\end{cases}
+\qquad
+S_{ii,t}=0.
+\]
+Let
+\[
+D^s_{ii,t}=\sum_{j\neq i}|S_{ij,t}|,
+\qquad
+L^s_t=D^s_t-S_t.
+\]
+The signed Laplacian entropy is
+\[
+H^L_t=-\tr\left(\rho^L_t\log\rho^L_t\right),
+\qquad
+\rho^L_t=\frac{L^s_t}{\tr(L^s_t)},
+\]
+and the normalized signed Laplacian concentration is
+\[
+\SLE_t=1-\frac{H^L_t}{\log N}.
+\]
+
+
+\section{Mathematical audit of residual entropy}
+The residual construction has three properties that are used in the empirical audit.
+
+\begin{Proposition}[Residual concentration is conditioned on the market mode]
+Let \(p=(m,(1-m)q_2,\ldots,(1-m)q_N)\), where \(m\in[0,1)\), \(q_k\geq0\), and \(\sum_{k=2}^Nq_k=1\). Then
+\[
+H(p)=-m\log m-(1-m)\log(1-m)+(1-m)H(q),
+\]
+where \(H(q)=-\sum_{k=2}^Nq_k\log q_k\). Consequently, \(\RSEC=1-H(q)/\log(N-1)\) is invariant to changes in \(m\) when the residual shape \(q\) is fixed.
+\end{Proposition}
+\begin{proof}
+Substitute \(p_k=(1-m)q_k\) for \(k\geq2\) and collect the common \(\log(1-m)\) term. The resulting expression separates the leading mass from the residual entropy, so \(\RSEC\) depends only on \(q\).
+\end{proof}
+
+\begin{Proposition}[Entropy-gap equivalence]
+For \(p_{1,t}<1\), the entropy gap relative to the rank-one-plus-flat benchmark satisfies
+\[
+\EGAP_t=H^{\mathrm{1F}}_t-H^C_t=(1-p_{1,t})\log(N-1)\RSEC_t=(1-p_{1,t})\KL(q_t\|u).
+\]
+Thus \(\EGAP_t=0\) if and only if the residual spectrum is uniform, and \(\RSEC_t\in[0,1]\).
+\end{Proposition}
+\begin{proof}
+The rank-one-plus-flat benchmark replaces \(H_t^\perp\) by \(\log(N-1)\) while holding \(p_{1,t}\) fixed. Subtracting \(H_t^C\) gives the stated expression and the entropy bounds.
+\end{proof}
+
+\begin{Proposition}[Residual effective-rank equivalence]
+Let \(ER^\perp=\exp(H^\perp)\) be the effective rank of the residual eigenvalue distribution. Then
+\[
+\RSEC=1-\frac{\log ER^\perp}{\log(N-1)}.
+\]
+Consequently, \(\RSEC\) and residual effective rank are exact monotone transformations of one another.
+\end{Proposition}
+\begin{proof}
+Substitute \(H^\perp=\log ER^\perp\) into the definition of \(\RSEC\). The transformation is strictly decreasing on \(ER^\perp\in[1,N-1]\).
+\end{proof}
+
+These algebraic facts justify conditioning on the market mode, but they do not by themselves establish empirical independence from simple residual proxies. The results therefore benchmark \(\RSEC_t\) against \(q_{2,t}\), residual top-mode shares, HHI, participation ratio, residual effective rank, and non-leading MP outlier counts.
+
+\section{Redundancy-gated empirical design}
+\subsection{Diagnostic regressions and matching tests}
+The empirical design separates three claims: total spectral concentration, residual spectral shape, and predictive value. Total concentration is measured by \(\RCSE_t\) and \(\MMC_t\). Residual spectral shape is measured by \(\RSEC_t\) and \(\EGAP_t\). Predictive value is evaluated only after redundancy checks.
+
+The first diagnostic is a redundancy table reporting correlations of \(\RCSE_t\), \(\RSEC_t\), and \(\EGAP_t\) with \(\MMC_t\), average correlation, the largest raw eigenvalue share, VIX, and OFR FSI. A separate residual-spectrum audit compares \(\RSEC_t\) with residual concentration proxies: \(q_2\), residual top-two/top-three/top-five shares, residual HHI, residual participation ratio, residual effective rank, the number of modes above the flat residual benchmark, and the non-leading MP outlier count. This audit is necessary because mathematical non-equivalence from \(q_2\) does not guarantee empirical independence from \(q_2\).
+
+The second diagnostic is matching. Dates are partitioned into deciles of \(\MMC_t\); within each decile, high-\(\RSEC_t\) observations are compared with low-\(\RSEC_t\) observations. A stricter test partitions each \(\MMC_t\) decile further into terciles of \(q_2\), the largest residual eigenvalue share, and then compares high- and low-\(\RSEC_t\) states within the same \(\MMC_t\times q_2\) bin. Moving-block bootstrap confidence intervals use block length 20 trading days. Because the features are generated from 252-day rolling windows, these intervals are descriptive dependence adjustments rather than a full long-memory correction; the matching results are interpreted as same-day diagnostic associations, not causal or forecasting evidence.
+
+The third diagnostic is training-window residualization. Using only observations available in the relevant training window, estimate
+\[
+\RSEC_t=\alpha+\theta_1\MMC_t+\theta_2\bar\rho_t+\theta_3\sigma^{\mathrm{EW}}_t+\theta_4\mathrm{VIX}_t+e_t,
+\]
+where \(\bar\rho_t\) is average correlation and \(\sigma^{\mathrm{EW}}_t\) is equal-weight realized volatility. The residual \(e_t\), denoted \(\RSEC^{\mathrm{res}}_t\), is used as a conservative incremental residual-shape signal. The residualization must be repeated inside each expanding-window forecast loop to avoid leakage.
+
+\subsection{Predictive regression}
+Let \(y_t\) denote the stress index. For horizons \(h\in\{1,5,20,60\}\), define
+\[
+\Delta_hy_{t+h}=y_{t+h}-y_t.
+\]
+The benchmark controls \(Z_t\) include average correlation, realized volatility, VIX, equal-weight industry return, and auxiliary signed-network measures. The three main residual models are
+\begin{align*}
+\text{Model R:}\quad
+\Delta_hy_{t+h}
+=
+\alpha_h+\beta_{1h}\MMC_t+\beta_{2h}\RSEC_t+\gamma_h^\top Z_t+\varepsilon_{t+h},\\
+\text{Model G:}\quad
+\Delta_hy_{t+h}
+=
+\alpha_h+\beta_{1h}\MMC_t+\beta_{2h}\EGAP_t+\gamma_h^\top Z_t+\varepsilon_{t+h},\\
+\text{Model R-res:}\quad
+\Delta_hy_{t+h}
+=
+\alpha_h+\beta_{1h}\MMC_t+\beta_{2h}\RSEC^{\mathrm{res}}_t+\gamma_h^\top Z_t+\varepsilon_{t+h}.
+\end{align*}
+\(\EGAP_t=(1-p_{1,t})\log(N-1)\RSEC_t\), so it is not entered together with \(\RSEC_t\) in the main model. Combined specifications are treated only as collinearity checks. Inference uses Newey-West HAC standard errors \cite{newey1987simple}, with lag
+\[
+L_h=\lceil1.5h\rceil.
+\]
+The horizon-based HAC bandwidth is a conventional predictive-regression correction. It does not fully remove the dependence induced by overlapping 252-day feature windows. The inferential burden is therefore placed on conservative claim rules and out-of-sample proper scoring losses; statistically insignificant predictive terms are not interpreted as hidden evidence of early warning.
+
+\subsection{Stress-event classification}
+Define a training-sample stress-event threshold \(Q_{0.90}^{\mathrm{train}}(y)\). The future stress event is
+\[
+E_{t+h}=\mathbf{1}\{y_{t+h}>Q_{0.90}^{\mathrm{train}}(y)\}.
+\]
+The threshold is recomputed from each expanding training sample. The logistic classifier uses the same three residual model variants as the regression audit: Benchmark+\(\RSEC_t\), Benchmark+\(\EGAP_t\), and Benchmark+\(\RSEC^{\mathrm{res}}_t\). The benchmark includes current OFR FSI, \(\MMC_t\), average correlation, VIX, realized volatility, equal-weight return, and auxiliary signed-network controls when available. Evaluation metrics are AUC, Brier score, log loss, and a Diebold-Mariano comparison of loss differentials \cite{diebold1995comparing}. AUC is reported as a threshold-free ranking measure \cite{fawcett2006introduction}, while Brier score and log loss are treated as proper probabilistic scoring rules \cite{gneiting2007strictly}. Because OFR FSI is persistent, the discussion places more weight on proper losses and DM tests than on isolated AUC changes.
+
+\subsection{Pre-specified hypotheses}
+The hypotheses are:
+\begin{description}[leftmargin=2.2cm]
+\item[H1.] \(\RCSE_t\) is a total concentration benchmark and is expected to be highly correlated with \(\MMC_t\) and average correlation.
+\item[H2.] \(\RSEC_t\) captures residual spectral structure not determined by \(\MMC_t\) alone and is audited against \(q_2\) and residual effective-rank proxies.
+\item[H3.] Residual path-weighted co-movement metrics reveal sectoral co-movement channels after the market mode is removed.
+\item[H4.] A predictive claim is allowed only if residual variables improve out-of-sample probabilistic loss relative to a benchmark that already includes \(\MMC_t\) and average correlation.
+\item[H5.] If H4 fails, the residual framework is described as diagnostic and decompositional rather than as an early-warning classifier.
+\end{description}
+
+\subsection{Decision rules for claims}
+The manuscript may claim residual incremental predictive evidence only if the following conditions are met for at least one main horizon \(h\in\{5,20,60\}\):
+\[
+\widehat\beta_{2h}>0,
+\qquad
+p_{\mathrm{HAC}}<0.05,
+\]
+for \(\RSEC_t\) or \(\RSEC^{\mathrm{res}}_t\), and at least one out-of-sample metric improves:
+\[
+\Delta\mathrm{AUC}>0,
+\qquad
+\Delta\mathrm{Brier}<0,
+\qquad
+\Delta\mathrm{LogLoss}<0.
+\]
+If the residual variables are diagnostically interpretable but do not improve out-of-sample performance, the paper describes them as residual spectral diagnostics rather than early-warning indicators.
+
+\section{Results}
+The empirical run uses daily U.S. Fama-French 49 industry portfolios, OFR FSI as the main stress target, a 252-trading-day rolling window, edge density \(\delta=0.10\), path attenuation \(\alpha=0.50\), and path length \(L=4\). The aligned sample contains 6,600 daily observations from January 3, 2000 through March 31, 2026; returns before January 2000 are used only as lagged history for the first rolling windows. All residual outputs are generated by \path{run_residual_market_mode_analysis.py} and saved under \path{results_final/}.
+
+\subsection{Total entropy benchmark is redundant}
+The full-spectrum total concentration benchmark motivates the residual analysis. Table~\ref{tab:legacy-redundancy} shows that \(\RCSE_t\) is almost collinear with the first market mode and average correlation: its correlations with \(\MMC_t\), average correlation, and the largest raw eigenvalue share are 0.992, 0.989, and 0.989. Its HAC predictive coefficients are positive but insignificant at all horizons; the 1-, 5-, 20-, and 60-day \(p\)-values are 0.111, 0.121, 0.216, and 0.638. The OOS classifier with total \(\RCSE_t\) also fails to improve proper losses. These results show why the empirical object has to move beyond total spectral concentration.
+
+\begin{table}[H]
+\centering
+\caption{Full-spectrum total-entropy redundancy audit}
+\label{tab:legacy-redundancy}
+\scriptsize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{lrr}
+\toprule
+Variable & Corr. with \(\RCSE_t\) & VIF in full-spectrum set\\
+\midrule
+\(\MMC_t\) / largest cleaned share & 0.992 & n.a.\\
+Average correlation & 0.989 & 371.0\\
+Largest raw eigenvalue share & 0.989 & 380.4\\
+Equal-weight realized volatility & 0.663 & 3.1\\
+VIX & 0.281 & 1.8\\
+OFR FSI & 0.255 & n.a.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Residual spectral summary and redundancy audit}
+Table~\ref{tab:residual-summary} summarizes the residual variables. The mean market-mode share is 0.564, while the mean \(\RSEC_t\) is 0.051. The residual effective rank has a mean of 39.64 out of 48 residual modes, but it drops substantially in concentrated states. Figure~\ref{fig:residual-series} shows that \(\MMC_t\), \(\RSEC_t\), \(\EGAP_t\), VIX, and OFR FSI need not peak in the same episodes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figure_residual_spectral_series.png}
+\caption{Monthly averages of market-mode concentration, residual spectral concentration, entropy gap, VIX, and OFR FSI. Series are standardized for visual comparison and are interpreted as diagnostic co-movement states, not forecasts.}
+\label{fig:residual-series}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Summary statistics for residual spectral and path-weighted co-movement variables}
+\label{tab:residual-summary}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Variable & \(N\) & Mean & Std. dev. & 5\% & Median & 95\%\\
+\midrule
+OFR FSI & 6600 & 0.012 & 4.140 & -4.065 & -1.138 & 6.766\\
+VIX & 6600 & 19.844 & 8.340 & 11.350 & 17.800 & 34.402\\
+\(\RCSE_t\) & 6600 & 0.421 & 0.120 & 0.201 & 0.403 & 0.631\\
+\(\MMC_t\) & 6600 & 0.564 & 0.121 & 0.326 & 0.554 & 0.759\\
+\(\RSEC_t\) & 6600 & 0.051 & 0.031 & 0.005 & 0.048 & 0.110\\
+\(\EGAP_t\) & 6600 & 0.091 & 0.059 & 0.005 & 0.080 & 0.199\\
+Residual largest share \(q_2\) & 6600 & 0.134 & 0.051 & 0.039 & 0.143 & 0.199\\
+Residual top-five share & 6600 & 0.262 & 0.067 & 0.153 & 0.258 & 0.381\\
+Residual effective rank & 6600 & 39.640 & 4.735 & 31.371 & 39.887 & 47.045\\
+Non-leading MP outlier count & 6600 & 1.071 & 0.667 & 0.000 & 1.000 & 2.000\\
+Residual imported-allocation Gini & 6600 & 0.621 & 0.160 & 0.215 & 0.678 & 0.747\\
+Residual indirect-path share & 6600 & 0.421 & 0.038 & 0.326 & 0.434 & 0.450\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The residual formulation solves only the first-mode redundancy problem, not every possible redundancy problem. Table~\ref{tab:key-correlations} shows that \(\RSEC_t\) is weakly correlated with \(\MMC_t\), average correlation, and the largest raw eigenvalue share. Table~\ref{tab:residual-spectrum-audit} then applies the stricter residual-spectrum audit. Empirically, \(\RSEC_t\) is strongly related to residual concentration proxies: the Pearson correlation with \(q_2\) is 0.903, with residual top-two share is 0.988, with residual HHI is 0.986, and with residual participation ratio is \(-0.954\). Its Pearson correlation with residual effective rank is \(-0.998\) and its Spearman correlation is \(-1.000\); this is expected from the identity \(\RSEC_t=1-\log ER_t^\perp/\log(N-1)\), not a separate empirical discovery. Thus \(\RSEC_t\) should not be described as an independent forecasting factor or as a completely new spectral statistic. Its role is a normalized, bounded, full-residual-spectrum concentration measure used to study residual eigenvalue compression after the dominant market mode is conditioned out.
+
+\begin{table}[H]
+\centering
+\caption{Key correlations after market-mode conditioning}
+\label{tab:key-correlations}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Variable & Corr. with \(\RCSE_t\) & Corr. with \(\RSEC_t\) & Corr. with \(\EGAP_t\)\\
+\midrule
+\(\MMC_t\) & 0.992 & -0.264 & -0.588\\
+Average correlation & 0.989 & -0.275 & -0.598\\
+Largest raw eigenvalue share & 0.989 & -0.271 & -0.595\\
+OFR FSI & 0.255 & 0.083 & -0.031\\
+VIX & 0.281 & 0.132 & 0.007\\
+Residual largest share \(q_2\) & -0.219 & 0.903 & 0.795\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Residual-spectrum redundancy audit}
+\label{tab:residual-spectrum-audit}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Variable & Corr. \(\RSEC\) & Corr. \(\EGAP\) & Corr. \(\MMC\) & Spearman \(\RSEC\)\\
+\midrule
+Residual largest share \(q_2\) & 0.903 & 0.795 & -0.286 & 0.938\\
+Residual top-two share & 0.988 & 0.920 & -0.318 & 0.989\\
+Residual top-five share & 0.983 & 0.926 & -0.348 & 0.981\\
+Residual HHI & 0.986 & 0.860 & -0.185 & 0.995\\
+Residual participation ratio & -0.954 & -0.869 & 0.345 & -0.995\\
+Residual effective rank & -0.998 & -0.909 & 0.291 & -1.000\\
+Modes above flat residual mass & -0.910 & -0.804 & 0.215 & -0.913\\
+Non-leading MP outlier count & 0.834 & 0.891 & -0.548 & 0.808\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Benchmarking against simple residual proxies}
+The redundancy audit implies a conservative interpretation of novelty. \(\RSEC_t\) is a normalized KL/effective-rank concentration of the residual eigenvalue distribution, not a new independent forecasting factor or a newly invented entropy formula. It is empirically close to simple residual concentration proxies: \(q_{2,t}\), residual top-two share, residual HHI, residual participation ratio, and residual effective rank. The verified empirical controls in this manuscript are therefore the same-\(\MMC_t\) and same-\(q_{2,t}\) matching design, the residual-spectrum correlation audit in Table~\ref{tab:residual-spectrum-audit}, and the leakage-safe predictive models that add \(\RSEC_t\), \(\EGAP_t\), or training-window residualized \(\RSEC_t\) to a strong benchmark. A full predictive horse race that replaces \(\RSEC_t\) with \(q_{2,t}\), residual top-two share, residual HHI, or \(ER_t^\perp\) is not part of the verified result set and is treated as a replication extension rather than evidence in this submission.
+
+\subsection{Same-market-mode and same-residual-mode matching}
+Table~\ref{tab:matching-ci} and Figure~\ref{fig:matching} report high-minus-low \(\RSEC_t\) differences. Within \(\MMC_t\) deciles, high-\(\RSEC_t\) states have higher OFR FSI, VIX, realized volatility, imported-allocation Gini, and indirect residual-path share. The moving-block bootstrap intervals for stress, VIX, realized volatility, imported Gini, effective number, and indirect share do not cross zero in the 1,000-replication run.
+
+The stricter same-\(\MMC_t\), same-\(q_2\) test changes the interpretation. Stress, VIX, realized volatility, and indirect share remain positive, but imported-allocation concentration is no longer robust: the confidence intervals for imported Gini, top-five share, and effective number cross zero. Thus the matching evidence supports a conditional diagnostic interpretation, especially for stress-state association and indirect residual paths, rather than a universal monotone law for residual allocation concentration.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figure_same_mmc_matching.png}
+\caption{High-minus-low \(\RSEC_t\) same-day diagnostic differences with moving-block bootstrap confidence intervals. The figure reports associations within market-mode bins, not causal effects.}
+\label{fig:matching}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Matching audits with moving-block bootstrap confidence intervals. Estimates are high-minus-low \(\RSEC_t\) same-day diagnostic differences within the stated conditioning set.}
+\label{tab:matching-ci}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrr}
+\toprule
+Conditioning set & Outcome & Estimate & 95\% CI low & 95\% CI high\\
+\midrule
+Same \(\MMC\) & OFR FSI & 1.246 & 0.268 & 2.261\\
+Same \(\MMC\) & VIX & 4.374 & 2.298 & 5.676\\
+Same \(\MMC\) & Realized volatility & 0.041 & 0.022 & 0.050\\
+Same \(\MMC\) & Imported Gini & 0.067 & 0.044 & 0.108\\
+Same \(\MMC\) & Imported top-five share & 0.004 & -0.013 & 0.038\\
+Same \(\MMC\) & Imported effective \(N\) & -3.726 & -6.117 & -2.400\\
+Same \(\MMC\) & Indirect path share & 0.023 & 0.016 & 0.030\\
+Same \(\MMC\), same \(q_2\) & OFR FSI & 0.947 & 0.213 & 1.990\\
+Same \(\MMC\), same \(q_2\) & VIX & 2.318 & 0.968 & 4.266\\
+Same \(\MMC\), same \(q_2\) & Realized volatility & 0.020 & 0.010 & 0.029\\
+Same \(\MMC\), same \(q_2\) & Imported Gini & 0.001 & -0.003 & 0.030\\
+Same \(\MMC\), same \(q_2\) & Imported top-five share & -0.007 & -0.020 & 0.012\\
+Same \(\MMC\), same \(q_2\) & Imported effective \(N\) & -0.055 & -1.698 & 0.198\\
+Same \(\MMC\), same \(q_2\) & Indirect path share & 0.002 & 0.002 & 0.010\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Residual path-weighted co-movement diagnostics}
+The residual allocation matrix is a diagnostic co-movement routing map. It is not a contractual network, a balance-sheet exposure network, or a causal contagion mechanism. Figure~\ref{fig:flow-heatmap} plots the high-stress residual allocation matrix for the baseline absolute residual paths.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{figure_residual_flow_heatmap.png}
+\caption{High-stress mean residual path-weighted co-movement heatmap using absolute market-mode-removed residual paths. Rows and columns are weighted allocation margins, not causal transmission directions.}
+\label{fig:flow-heatmap}
+\end{figure}
+
+Table~\ref{tab:flow-sign} reports sign robustness. Positive-only residual paths are more concentrated than absolute paths, with imported top-five share 0.512 and imported effective \(N=9.70\), supporting a more direct co-movement interpretation for positive channels. Negative-only magnitude paths remain concentrated but are interpreted as hedging or diversification-related residual structure, not stress transmission.
+
+\begin{table}[H]
+\centering
+\caption{Residual path-weighted co-movement sign robustness. Entries are diagnostic allocation summaries, not causal transmission estimates.}
+\label{tab:flow-sign}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrl}
+\toprule
+Path type & Imported Gini & Imported top-five & Imported eff. \(N\) & Exported Gini & Indirect share & Top receivers\\
+\midrule
+Absolute & 0.621 & 0.410 & 23.09 & 0.830 & 0.421 & Coal; Gold; Mines; Steel; Smoke\\
+Positive-only & 0.666 & 0.512 & 9.70 & 0.702 & 0.506 & Coal; Gold; Smoke; Beer; Soda\\
+Negative-only magnitude & 0.622 & 0.410 & 22.94 & 0.818 & 0.409 & Coal; Gold; Mines; Steel; Chips\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Named stress windows in Table~\ref{tab:residual-crisis} show why the residual object is useful as a diagnostic. The global financial crisis and COVID-19 shock have high market-mode concentration. The inflation/rate-shock and regional-banking windows have less extreme OFR FSI but elevated \(\RSEC_t\) relative to the full-sample mean, consistent with sectoral or intermediate-mode organization beyond a pure first-factor collapse. The present evidence identifies these mesoscopic residual states through eigenvalue concentration and residual eigenmode source weights; it does not establish a structural propagation mechanism.
+
+\begin{table}[H]
+\centering
+\caption{Selected residual crisis-window diagnostics. Values are contemporaneous state summaries, not causal or predictive effects.}
+\label{tab:residual-crisis}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Window & \(N\) & OFR FSI & \(\RCSE_t\) & \(\MMC_t\) & \(\RSEC_t\) & \(\EGAP_t\) & VIX & Imp. Gini\\
+\midrule
+Global financial crisis & 137 & 18.538 & 0.611 & 0.732 & 0.094 & 0.100 & 50.49 & 0.701\\
+COVID-19 shock & 48 & 5.073 & 0.565 & 0.698 & 0.064 & 0.074 & 47.93 & 0.640\\
+Inflation/rate shock & 106 & 1.918 & 0.436 & 0.560 & 0.112 & 0.191 & 26.44 & 0.656\\
+Regional banking stress & 59 & 0.467 & 0.500 & 0.631 & 0.100 & 0.142 & 19.11 & 0.657\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Predictive audit}
+Table~\ref{tab:predictive} reports the leakage-safe predictive regressions. Model R adds \(\RSEC_t\), Model G adds \(\EGAP_t\), and Model R-res adds training-window residualized \(\RSEC^{\mathrm{res}}_t\). None of the reported residual terms is statistically significant at conventional levels. This is a negative audit result for standalone forecasting.
+
+\begin{table}[H]
+\centering
+\caption{HAC predictive-regression audit for residual variables. The benchmark includes current OFR FSI and market-state controls; residual terms are not significant.}
+\label{tab:predictive}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrlrrrr}
+\toprule
+Horizon & Model & Term & Coefficient & HAC \(p\) & \(N\) & \(R^2\)\\
+\midrule
+1 & R & \(\RSEC\) & 0.048 & 0.810 & 6599 & 0.049\\
+1 & G & \(\EGAP\) & 0.062 & 0.568 & 6599 & 0.049\\
+1 & R-res & \(\RSEC^{res}\) & 0.315 & 0.255 & 5849 & 0.055\\
+5 & R & \(\RSEC\) & 0.332 & 0.732 & 6595 & 0.038\\
+5 & G & \(\EGAP\) & 0.363 & 0.495 & 6595 & 0.038\\
+5 & R-res & \(\RSEC^{res}\) & 1.493 & 0.284 & 5845 & 0.042\\
+20 & R & \(\RSEC\) & 0.789 & 0.848 & 6580 & 0.100\\
+20 & G & \(\EGAP\) & 1.113 & 0.624 & 6580 & 0.100\\
+20 & R-res & \(\RSEC^{res}\) & 4.717 & 0.436 & 5830 & 0.106\\
+60 & R & \(\RSEC\) & -2.214 & 0.779 & 6540 & 0.225\\
+60 & G & \(\EGAP\) & 0.377 & 0.935 & 6540 & 0.224\\
+60 & R-res & \(\RSEC^{res}\) & 7.947 & 0.482 & 5790 & 0.230\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The OOS audit uses an expanding training window, step size of five trading days, and an expanding training-sample 0.90 stress threshold. Table~\ref{tab:oos-residual} reports model-minus-benchmark changes after adding current OFR FSI to the benchmark. The residual models sometimes raise AUC, but Brier score and log loss usually worsen or change only trivially. Negative DM means indicate that the benchmark loss is lower than the residual-model loss. The proper scoring rules therefore do not validate a standalone early-warning interpretation.
+
+\begin{table}[H]
+\centering
+\caption{Expanding-window OOS stress-event classification. Entries are model-minus-benchmark changes; proper losses do not validate a standalone forecasting rule.}
+\label{tab:oos-residual}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrlrrrrr}
+\toprule
+Horizon & \(N_{\mathrm{OOS}}\) & Model & \(\Delta\)AUC & \(\Delta\)Brier & \(\Delta\)LogLoss & DM mean & DM \(p\)\\
+\midrule
+1 & 766 & R & 0.0029 & 0.0006 & 0.0003 & -0.0003 & 0.9323\\
+1 & 766 & G & 0.0000 & 0.0006 & 0.0012 & -0.0012 & 0.2849\\
+1 & 766 & R-res & 0.0029 & 0.0003 & -0.0008 & 0.0008 & 0.7946\\
+5 & 765 & R & 0.0034 & 0.0016 & 0.0034 & -0.0034 & 0.3819\\
+5 & 765 & G & -0.0008 & 0.0009 & 0.0021 & -0.0021 & 0.1849\\
+5 & 765 & R-res & 0.0029 & 0.0012 & 0.0020 & -0.0020 & 0.5570\\
+20 & 762 & R & 0.0534 & 0.0034 & 0.0099 & -0.0099 & 0.1121\\
+20 & 762 & G & 0.0148 & 0.0025 & 0.0060 & -0.0060 & 0.2294\\
+20 & 762 & R-res & -0.0013 & 0.0020 & 0.0065 & -0.0065 & 0.2039\\
+60 & 754 & R & 0.0072 & 0.0003 & 0.0025 & -0.0025 & 0.5151\\
+60 & 754 & G & -0.0083 & 0.0016 & 0.0062 & -0.0062 & 0.1753\\
+60 & 754 & R-res & -0.0147 & -0.0005 & 0.0005 & -0.0005 & 0.8669\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Robustness and sensitivity}
+The residual sensitivity grid varies window length \(W\in\{126,252,504\}\), edge density \(\delta\in\{0.05,0.10,0.20\}\), path attenuation \(\alpha\in\{0.25,0.50,0.75\}\), and path length \(L\in\{2,4,6\}\). To keep the replication lightweight, the grid is evaluated with a fixed stride through rolling windows; the baseline daily run remains the main result. Table~\ref{tab:sensitivity} shows that \(\RSEC_t\)'s correlation with \(\MMC_t\) remains modestly negative, while its correlation with \(q_2\) remains high. Path-map rankings are largely stable by the top-five receiver Jaccard metric.
+
+This grid addresses parameter sensitivity, not the full distributional validity of the MP null. The reported package does not include surrogate-return or GARCH-filtered null experiments. Consequently, the RMT cleaning step is treated as a transparent spectral regularization, and claims about structured residual modes are stated as diagnostic RMT-cleaned structure rather than formal rejection of a financial-return null.
+
+\begin{table}[H]
+\centering
+\caption{Residual sensitivity summary. The table reports parameter sensitivity of diagnostic residual co-movement summaries, not a formal MP-null test.}
+\label{tab:sensitivity}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Family & Variants & Corr(\(\RSEC,\MMC\)) min & max & Corr(\(\RSEC,q_2\)) min & max & Min top-five Jaccard\\
+\midrule
+Window & 3 & -0.380 & -0.136 & 0.879 & 0.937 & 1.0\\
+Density & 3 & -0.270 & -0.270 & 0.903 & 0.903 & 0.8\\
+Attenuation & 3 & -0.270 & -0.270 & 0.903 & 0.903 & 0.8\\
+Path length & 3 & -0.270 & -0.270 & 0.903 & 0.903 & 0.8\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{Discussion and Conclusions}
+The full-spectrum entropy index can be interpreted as a re-labelled version of average correlation or the largest eigenvalue in this data set. The residual framework addresses that first-mode critique by changing the object of inference. Total spectral entropy remains a benchmark; the main diagnostic object is market-mode-removed residual industry co-movement, summarized by \(\RSEC_t\), the normalized KL divergence of the non-leading spectrum from a flat residual-bulk null.
+
+The empirical audit also narrows the claim. \(\RSEC_t\) is not a function of the first market mode, and it has low correlations with \(\MMC_t\) and average correlation. However, it is strongly associated with residual spectral concentration proxies such as \(q_2\) and residual top-two share, and it is mathematically equivalent to residual effective rank after monotone normalization. The paper therefore does not treat \(\RSEC_t\) as an independent forecasting factor or a new entropy statistic. Its value is as an audit-ready, bounded, full-residual-spectrum diagnostic for a specific residual co-movement object.
+
+The matching and path-map results support a decompositional interpretation. Within market-mode bins, high-\(\RSEC_t\) states are associated with higher stress, VIX, realized volatility, imported allocation concentration, and indirect residual paths. After conditioning additionally on \(q_2\), stress and indirect-path evidence remain positive, but imported allocation concentration becomes weak. This pattern is useful precisely because it prevents overclaiming: the residual framework identifies conditional co-movement structure, not a universal residual transmission law.
+
+The predictive evidence is conservative. HAC coefficients on \(\RSEC_t\), \(\EGAP_t\), and training-window residualized \(\RSEC_t\) are not statistically significant, and expanding-window OOS proper losses generally do not improve over a benchmark that already includes current OFR FSI, \(\MMC_t\), average correlation, VIX, and realized volatility. The defensible contribution is therefore a Physica A-style application of established spectral and network tools to residual industry co-movement after market-mode removal, not a validated standalone early-warning indicator.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\authorcontributions{Yuqi Qiu: Conceptualization, Methodology, Software, Formal analysis, Data curation, Visualization, Writing---original draft, Writing---review and editing.}
+
+\funding{This research received no external funding.}
+
+\institutionalreview{Not applicable.}
+
+\informedconsent{Not applicable.}
+
+\dataavailability{All raw data are publicly accessible from the sources listed in Appendix~\ref{app:data-links}. The current local replication package contains \path{experiment_rcse.py}, \path{residual_spectral_metrics.py}, \path{run_residual_market_mode_analysis.py}, \path{requirements.txt}, generated CSV tables, figures, and \path{results_final/run_metadata.json}. The metadata file records the timestamp, Python and package versions, random seed, parameter values, bootstrap replications, and data date range used for the reported results. No repository DOI has been minted for this draft. A public replication package containing scripts, metadata, generated tables, and figures will be deposited in a public repository before publication.}
+
+\acknowledgments{The author used OpenAI Codex and ChatGPT to assist with language editing, manuscript organization, and LaTeX consistency checks. The author reviewed and edited the output and takes full responsibility for the content of this publication.}
+
+\conflictsofinterest{The author declares no conflicts of interest.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendixtitles{yes}
+\appendixstart
+\appendix
+
+\section{Data download links and retrieval method}\label{app:data-links}
+Table~\ref{tab:data-links} lists the data sources used by the code. URLs are written explicitly so that a replication package can be audited without hidden dependencies.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{Y{0.20\linewidth}Y{0.10\linewidth}Y{0.50\linewidth}Y{0.13\linewidth}}
+\caption{Data sources and programmatic download links}\label{tab:data-links}\\
+\toprule
+Dataset & Frequency & Programmatic download method & Use in design\\
+\midrule
+\endfirsthead
+\toprule
+Dataset & Frequency & Programmatic download method & Use in design\\
+\midrule
+\endhead
+Fama-French 49 Industry Portfolios, daily & Daily & \url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip} & Rolling return correlation matrices\\
+OFR Financial Stress Index & Daily & \url{https://www.financialresearch.gov/financial-stress-index/data/fsi.csv} & Main stress target\\
+FRED VIXCLS & Daily & \url{https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS} & Control and robustness target\\
+FRED NFCI & Weekly & \url{https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI} & Cached optional source; not a reported residual target\\
+FRED ANFCI & Weekly & \url{https://fred.stlouisfed.org/graph/fredgraph.csv?id=ANFCI} & Cached optional source; not a reported residual target\\
+FRED STLFSI4 & Weekly & \url{https://fred.stlouisfed.org/graph/fredgraph.csv?id=STLFSI4} & Cached optional source; not a reported residual target\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\noindent Manual verification pages:
+\begin{itemize}[leftmargin=1.5em]
+\item Fama-French data library: \url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}
+\item Fama-French 49 industry detail page: \url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_49_ind_port.html}
+\item OFR FSI page: \url{https://www.financialresearch.gov/financial-stress-index/}
+\item VIXCLS FRED page: \url{https://fred.stlouisfed.org/series/VIXCLS}
+\item NFCI FRED page: \url{https://fred.stlouisfed.org/series/NFCI}
+\item STLFSI4 FRED page: \url{https://fred.stlouisfed.org/series/STLFSI4}
+\end{itemize}
+
+\section{Residual-feature implementation checklist}\label{app:residual-checklist}
+\subsection*{Matrix dimensions}
+Confirm that \(Z_t\in\R^{N\times W}\), \(C_t\in\R^{N\times N}\), and \(N=49\). Confirm that all features dated \(t\) use only returns observed at dates \(s\leq t\).
+
+\subsection*{RMT definitions}
+Confirm that \(q=N/W\), not \(W/N\), and that
+\[
+\lambda_\pm=(1\pm\sqrt q)^2.
+\]
+For \(W=252\), confirm \(q<1\). If the design is extended to individual stocks with \(N>W\), the RMT procedure must be adjusted.
+
+\subsection*{RMT cleaning}
+Confirm that clipped eigenvalues are nonnegative and that
+\[
+\sum_{k=1}^N\lambda^{\mathrm{RMT}}_{k,t}=N.
+\]
+Confirm that diagonal rescaling satisfies \(\diag(\widetilde C_t)=\mathbf{1}\) and preserves positive semidefiniteness. Numerical eigenvalues below zero only because of floating-point error should be documented and clipped.
+
+\subsection*{Residual spectral entropy}
+Confirm that \(\rho^C_t=\widetilde C_t/N\), \(\tr(\rho^C_t)=1\), and \(p_{1,t}<1\). Define \(q_{k,t}=p_{k,t}/(1-p_{1,t})\) for \(k\geq2\). Check that
+\[
+0\leq H^\perp_t/\log(N-1)\leq1,
+\qquad
+0\leq\RSEC_t\leq1.
+\]
+Verify numerically that
+\[
+H^{\mathrm{1F}}_t-H^C_t=(1-p_{1,t})\log(N-1)\RSEC_t.
+\]
+
+\subsection*{Residual path-weighted co-movement maps}
+Confirm that \(C^{\perp}_t=\widetilde C_t-\widetilde\lambda_{1,t}u_{1,t}u_{1,t}^\top\), the diagonal is set to zero before edge selection, and \(A^\perp_t\) is normalized by its spectral radius. If \(\sum_{k=2}^N\tau_{k,t}=0\), set \(a^\perp_{i,t}=1/N\) and record a no-residual-concentration flag. Confirm that \(\sum_{i,j}F^{\perp}_{ij,t}=1\).
+
+\subsection*{Prediction and leakage}
+Confirm that stress-event thresholds are calculated from the training sample only. The out-of-sample loop must refit models using only past data. Residualization of \(\RSEC_t\) against \(\MMC_t\), average correlation, volatility, and VIX must be performed inside each training window, not on the full sample.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{adjustwidth}{-\extralength}{0cm}
+\reftitle{References}
+\bibliography{references}
+\PublishersNote{}
+\end{adjustwidth}
+
+\end{document}
